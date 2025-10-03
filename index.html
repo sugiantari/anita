@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Happy Birthday Anita 🎂💜</title>
+  <style>
+    body {
+      margin:0; height:100%; display:flex; align-items:center; justify-content:center;
+      font-family: Inter, sans-serif;
+      background: linear-gradient(135deg,#f6eefc,#efe6fb);
+      color:#3a2b4d;
+    }
+    .card {
+      max-width:600px; padding:24px; border-radius:20px; background:white; box-shadow:0 12px 40px rgba(0,0,0,0.08);
+      text-align:center;
+      position:relative;
+      overflow:hidden;
+    }
+    h1 {color:#7a4eb5;}
+    .line {
+      opacity:0; transform:translateY(12px);
+      transition:all .4s ease;
+      margin:16px 0; font-size:18px;
+    }
+    .line.show {opacity:1; transform:translateY(0);}
+    button {
+      margin-top:20px; padding:10px 18px; font-size:16px; font-weight:600;
+      border:none; border-radius:12px; cursor:pointer;
+      background:linear-gradient(135deg,#b892f0,#c8aef8); color:white;
+      box-shadow:0 6px 20px rgba(184,146,240,0.3);
+    }
+    canvas {
+      position:absolute; top:0; left:0; width:100%; height:100%; pointer-events:none;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>🎉 Happy Bday, Kak Annnn 💜</h1>
+    <div id="messages">
+      <div class="line">✨ Makin bahagiaaa</div>
+      <div class="line">🌸 Semakin suksessss, lancar rejekinya</div>
+      <div class="line">🎁 SEMAKINNN HOOOWDD MWAHH</div>
+      <div class="line">🎶 semakinn pandai bagoyang mwaaaah</div>
+    </div>
+    <button id="next">Tap Next 👉</button>
+    <canvas id="confetti"></canvas>
+  </div>
+
+  <script>
+    const lines = document.querySelectorAll('.line');
+    let index = 0;
+
+    function showNext(){
+      if(index < lines.length){
+        lines[index].classList.add('show');
+        index++;
+        burst(20);
+      } else {
+        lines.forEach(l=>l.classList.remove('show'));
+        index=0;
+        burst(30);
+      }
+    }
+
+    document.getElementById('next').addEventListener('click', showNext);
+    document.body.addEventListener('click', (e)=>{ if(e.target.id!=="next") showNext(); });
+
+    // Confetti setup
+    const canvas = document.getElementById('confetti');
+    const ctx = canvas.getContext('2d');
+    let W = canvas.width = canvas.offsetWidth;
+    let H = canvas.height = canvas.offsetHeight;
+    let particles = [];
+
+    function rand(min,max){ return Math.random()*(max-min)+min }
+    function randColor(){
+      const palette = ['#b892f0','#c8aef8','#e9d5ff','#f7ebff','#d1b3ff','#f0dffb'];
+      return palette[Math.floor(Math.random()*palette.length)];
+    }
+
+    function burst(count){
+      for(let i=0;i<count;i++){
+        particles.push({
+          x:W/2, y:H/3,
+          vx:rand(-6,6), vy:rand(-10,-2),
+          size:rand(6,12), life:rand(60,100), age:0,
+          color:randColor()
+        });
+      }
+    }
+
+    function update(){
+      for(let i=particles.length-1;i>=0;i--){
+        const p = particles[i];
+        p.age++;
+        p.vy += 0.2;
+        p.x += p.vx;
+        p.y += p.vy;
+        if(p.age>p.life) particles.splice(i,1);
+      }
+    }
+
+    function draw(){
+      ctx.clearRect(0,0,W,H);
+      for(const p of particles){
+        ctx.fillStyle=p.color;
+        ctx.globalAlpha = 1 - p.age/p.life;
+        ctx.beginPath();
+        ctx.arc(p.x,p.y,p.size,0,2*Math.PI);
+        ctx.fill();
+      }
+    }
+
+    function loop(){update();draw();requestAnimationFrame(loop);} loop();
+
+    window.addEventListener('resize', ()=>{
+      W = canvas.width = canvas.offsetWidth;
+      H = canvas.height = canvas.offsetHeight;
+    });
+  </script>
+</body>
+</html>
